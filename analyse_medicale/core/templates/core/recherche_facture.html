@@ -1,0 +1,107 @@
+{% extends 'core/base.html' %}
+{% block title %}Recherche de factures{% endblock %}
+{% block content %}
+<h2><i class="fas fa-search"></i> Recherche de factures</h2>
+
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <i class="fas fa-filter"></i> Filtres de recherche
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label for="numero" class="form-label">Numéro de facture</label>
+                <input type="text" name="numero" class="form-control" value="{{ search_params.numero }}" placeholder="Ex: FACT-2026-0001">
+            </div>
+            <div class="col-md-4">
+                <label for="patient" class="form-label">Patient (nom ou code)</label>
+                <input type="text" name="patient" class="form-control" value="{{ search_params.patient }}" placeholder="Nom ou code patient">
+            </div>
+            <div class="col-md-4">
+                <label for="statut" class="form-label">Statut</label>
+                <select name="statut" class="form-control">
+                    <option value="">Tous</option>
+                    <option value="payee" {% if search_params.statut == 'payee' %}selected{% endif %}>Payée</option>
+                    <option value="impayee" {% if search_params.statut == 'impayee' %}selected{% endif %}>Impayée</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="date_debut" class="form-label">Date début</label>
+                <input type="date" name="date_debut" class="form-control" value="{{ search_params.date_debut }}">
+            </div>
+            <div class="col-md-4">
+                <label for="date_fin" class="form-label">Date fin</label>
+                <input type="date" name="date_fin" class="form-control" value="{{ search_params.date_fin }}">
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="fas fa-search"></i> Rechercher
+                </button>
+                <a href="{% url 'core:recherche_facture' %}" class="btn btn-secondary">
+                    <i class="fas fa-redo"></i> Réinitialiser
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-success text-white">
+        <i class="fas fa-file-invoice"></i> Résultats ({{ factures|length }} facture(s))
+    </div>
+    <div class="card-body">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>N° Facture</th>
+                    <th>Patient</th>
+                    <th>Date</th>
+                    <th>Montant</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for facture in factures %}
+                <tr>
+                    <td><strong>{{ facture.numero_facture }}</strong></td>
+                    <td>{{ facture.patient.user.get_full_name }}</td>
+                    <td>{{ facture.date_emission|date:"d/m/Y" }}</td>
+                    <td>{{ facture.total_ttc|floatformat:0 }} FCFA</td>
+                    <td>
+                        {% if facture.reglee %}
+                        <span class="badge bg-success">Payée</span>
+                        {% else %}
+                        <span class="badge bg-danger">Impayée</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'core:facture_detail' facture.pk %}" class="btn btn-sm btn-info">
+                            <i class="fas fa-eye"></i> Détail
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center">Aucune facture trouvée</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        {% if is_paginated %}
+        <nav>
+            <ul class="pagination">
+                {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for key,value in search_params.items %}&{{ key }}={{ value }}{% endfor %}">Précédent</a></li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+                {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% for key,value in search_params.items %}&{{ key }}={{ value }}{% endfor %}">Suivant</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

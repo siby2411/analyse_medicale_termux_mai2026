@@ -1,0 +1,89 @@
+{% extends 'core/base.html' %}
+{% block title %}Tableau de bord{% endblock %}
+{% block content %}
+<h1 class="mb-4">Tableau de bord - Laboratoire Médical</h1>
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="card text-white bg-info mb-3">
+            <div class="card-header">Patients</div>
+            <div class="card-body"><h3>{{ total_patients }}</h3></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-header">Analyses</div>
+            <div class="card-body"><h3>{{ total_analyses }}</h3></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning mb-3">
+            <div class="card-header">Prélèvements aujourd'hui</div>
+            <div class="card-body"><h3>{{ total_prelevements_ajd }}</h3></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-danger mb-3">
+            <div class="card-header">CA Mois</div>
+            <div class="card-body"><h3>{{ ca_mois }} FCFA</h3></div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-warning">Analyses en attente</div>
+            <div class="card-body">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Analyse</th>
+                            <th>Patient</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for analyse in analyses_urgentes %}
+                        <tr>
+                            <td>{{ analyse.analyse.nom }}</td>
+                            <td>{{ analyse.prelevement.patient.user.get_full_name }}</td>
+                            <td><span class="badge bg-warning">{{ analyse.get_statut_display }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3">Aucune analyse en attente</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-danger">Stock faible</div>
+            <div class="card-body">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Réactif</th>
+                            <th>Stock</th>
+                            <th>Seuil</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for reactif in stock_faible %}
+                        <tr>
+                            <td>{{ reactif.nom }}</td>
+                            <td>{{ reactif.stock_actuel }}</td>
+                            <td>{{ reactif.stock_minimum }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3">Stock suffisant</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

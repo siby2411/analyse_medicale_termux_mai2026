@@ -1,0 +1,39 @@
+{% extends 'core/base.html' %}
+{% block title %}Rapport financier{% endblock %}
+{% block content %}
+<h2>Rapport financier</h2>
+
+<form method="get" class="row g-3 mb-4">
+    <div class="col-auto">
+        <select name="mois" class="form-control">
+            <option value="">Mois</option>
+            {% for i in "123456789012"|make_list %}
+            <option value="{{ forloop.counter }}" {% if request.GET.mois == forloop.counter|stringformat:"i" %}selected{% endif %}>
+                {% if forloop.counter == 1 %}Janvier{% elif forloop.counter == 2 %}Février{% elif forloop.counter == 3 %}Mars{% elif forloop.counter == 4 %}Avril{% elif forloop.counter == 5 %}Mai{% elif forloop.counter == 6 %}Juin{% elif forloop.counter == 7 %}Juillet{% elif forloop.counter == 8 %}Août{% elif forloop.counter == 9 %}Septembre{% elif forloop.counter == 10 %}Octobre{% elif forloop.counter == 11 %}Novembre{% else %}Décembre{% endif %}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-auto">
+        <input type="number" name="annee" class="form-control" placeholder="Année" value="{{ request.GET.annee|default:annee }}">
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Filtrer</button>
+    </div>
+</form>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-header">Chiffre d'affaires mensuel</div>
+            <div class="card-body"><h3>{{ ca_mensuel|floatformat:0 }} FCFA</h3></div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card text-white bg-info mb-3">
+            <div class="card-header">Chiffre d'affaires annuel</div>
+            <div class="card-body"><h3>{{ ca_annuel|floatformat:0 }} FCFA</h3></div>
+        </div>
+    </div>
+</div>
+{% endblock %}

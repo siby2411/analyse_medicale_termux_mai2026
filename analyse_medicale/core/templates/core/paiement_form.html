@@ -1,0 +1,51 @@
+{% extends 'core/base.html' %}
+{% block title %}Ajouter un paiement{% endblock %}
+{% block content %}
+<h2>Ajouter un paiement pour la facture {{ facture.numero_facture }}</h2>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <p><strong>Patient:</strong> {{ facture.patient.user.get_full_name }}</p>
+        <p><strong>Montant total:</strong> {{ facture.total_ttc|floatformat:0 }} FCFA</p>
+        <p><strong>Déjà payé:</strong> {{ facture.paiements.all|length|default:0 }} paiement(s)</p>
+    </div>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="id_montant" class="form-label">Montant</label>
+                <input type="number" name="montant" class="form-control" required>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="id_mode" class="form-label">Mode de paiement</label>
+                <select name="mode" class="form-control">
+                    <option value="especes">Espèces</option>
+                    <option value="carte">Carte bancaire</option>
+                    <option value="cheque">Chèque</option>
+                    <option value="virement">Virement</option>
+                    <option value="mobile_money">Mobile Money (Orange Money, Wave)</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mb-3">
+        <label for="id_reference" class="form-label">Référence (optionnel)</label>
+        <input type="text" name="reference" class="form-control">
+    </div>
+    
+    <div class="mb-3">
+        <label for="id_commentaire" class="form-label">Commentaire</label>
+        <textarea name="commentaire" class="form-control" rows="3"></textarea>
+    </div>
+    
+    <button type="submit" class="btn btn-primary">Enregistrer le paiement</button>
+    <a href="{% url 'core:facture_detail' facture.pk %}" class="btn btn-secondary">Annuler</a>
+</form>
+{% endblock %}

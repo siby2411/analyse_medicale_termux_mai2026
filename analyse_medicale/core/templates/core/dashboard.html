@@ -1,0 +1,271 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block title %}Tableau de bord - Laboratoire{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-chart-line"></i> Tableau de bord - Laboratoire Médical</h1>
+    <div>
+        <a href="{% url 'core:rapport_financier' %}" class="btn btn-success">
+            <i class="fas fa-file-pdf"></i> Rapport financier
+        </a>
+    </div>
+</div>
+
+<!-- Cartes statistiques -->
+<div class="row">
+    <div class="col-md-3">
+        <div class="card text-white bg-info mb-3">
+            <div class="card-header"><i class="fas fa-users"></i> Patients</div>
+            <div class="card-body"><h3>{{ total_patients }}</h3></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-header"><i class="fas fa-flask"></i> Analyses</div>
+            <div class="card-body"><h3>{{ total_analyses }}</h3></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning mb-3">
+            <div class="card-header"><i class="fas fa-syringe"></i> Prélèvements ajd</div>
+            <div class="card-body"><h3>{{ total_prelevements_ajd }}</h3></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-danger mb-3">
+            <div class="card-header"><i class="fas fa-coins"></i> CA Mois</div>
+            <div class="card-body"><h3>{{ ca_mois|floatformat:0 }} FCFA</h3></div>
+        </div>
+    </div>
+</div>
+
+<!-- Actions rapides -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <i class="fas fa-bolt"></i> Actions rapides
+            </div>
+            <div class="card-body">
+                <div class="btn-group flex-wrap" role="group">
+                    <a href="{% url 'core:patient_create' %}" class="btn btn-outline-primary m-1">
+                        <i class="fas fa-user-plus"></i> Nouveau patient
+                    </a>
+                    <a href="{% url 'core:prelevement_create' %}" class="btn btn-outline-success m-1">
+                        <i class="fas fa-syringe"></i> Nouveau prélèvement
+                    </a>
+                    <a href="{% url 'core:rdv_create' %}" class="btn btn-outline-warning m-1">
+                        <i class="fas fa-calendar-plus"></i> Nouveau rendez-vous
+                    </a>
+                    <a href="{% url 'core:facture_list' %}" class="btn btn-outline-danger m-1">
+                        <i class="fas fa-file-invoice"></i> Factures
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Analyses en attente et Stock faible -->
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-warning">
+                <i class="fas fa-clock"></i> Analyses en attente
+            </div>
+            <div class="card-body">
+                <table class="table table-sm table-striped">
+                    <thead>
+                        <tr>
+                            <th>Analyse</th>
+                            <th>Patient</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for analyse in analyses_urgentes %}
+                        <tr>
+                            <td>{{ analyse.analyse.nom|truncatechars:30 }}</td>
+                            <td>{{ analyse.prelevement.patient.user.get_full_name }}</td>
+                            <td>{{ analyse.prelevement.date_prelevement|date:"d/m/Y" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-center">Aucune analyse en attente</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <i class="fas fa-exclamation-triangle"></i> Stock faible
+            </div>
+            <div class="card-body">
+                <table class="table table-sm table-striped">
+                    <thead>
+                        <tr>
+                            <th>Réactif</th>
+                            <th>Stock</th>
+                            <th>Seuil</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for reactif in stock_faible %}
+                        <tr>
+                            <td>{{ reactif.nom|truncatechars:30 }}</td>
+                            <td class="text-danger fw-bold">{{ reactif.stock_actuel }}</td>
+                            <td>{{ reactif.stock_minimum }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-center">Stock suffisant</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Prochains rendez-vous -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <i class="fas fa-calendar-alt"></i> Prochains rendez-vous
+            </div>
+            <div class="card-body">
+                <table class="table table-sm table-striped">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Heure</th>
+                            <th>Patient</th>
+                            <th>Analyses</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rdv in prochains_rdv %}
+                        <tr>
+                            <td>{{ rdv.date|date:"d/m/Y" }}</td>
+                            <td>{{ rdv.heure_debut|time:"H:i" }}</td>
+                            <td>{{ rdv.patient.user.get_full_name }}</td>
+                            <td>{{ rdv.analyses.all|length }} analyse(s)</td>
+                            <td>
+                                <span class="badge {% if rdv.statut == 'programme' %}bg-warning{% elif rdv.statut == 'confirme' %}bg-success{% else %}bg-secondary{% endif %}">
+                                    {{ rdv.get_statut_display }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center">Aucun rendez-vous à venir</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Liens vers tous les modules -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <i class="fas fa-cubes"></i> Tous les modules
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <h5><i class="fas fa-users text-primary"></i> Patients</h5>
+                        <ul class="list-unstyled">
+                            <li><a href="{% url 'core:patient_list' %}">Liste des patients</a></li>
+                            <li><a href="{% url 'core:patient_create' %}">Ajouter un patient</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-3">
+                        <h5><i class="fas fa-flask text-success"></i> Analyses</h5>
+                        <ul class="list-unstyled">
+                            <li><a href="{% url 'core:analyse_list' %}">Catalogue analyses</a></li>
+                            <li><a href="{% url 'core:prelevement_create' %}">Nouveau prélèvement</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-3">
+                        <h5><i class="fas fa-calendar text-warning"></i> Rendez-vous</h5>
+                        <ul class="list-unstyled">
+                            <li><a href="{% url 'core:rdv_create' %}">Prendre RDV</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-3">
+                        <h5><i class="fas fa-file-invoice text-danger"></i> Facturation</h5>
+                        <ul class="list-unstyled">
+                            <li><a href="{% url 'core:facture_list' %}">Liste factures</a></li>
+                            <li><a href="{% url 'core:rapport_financier' %}">Rapport financier</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+<!-- Actions rapides -->
+<div class="row mt-3">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <i class="fas fa-bolt"></i> Actions rapides
+            </div>
+            <div class="card-body">
+                <a href="{% url 'core:patient_create' %}" class="btn btn-primary m-1">
+                    <i class="fas fa-user-plus"></i> Nouveau patient
+                </a>
+                <a href="{% url 'core:prelevement_create' %}" class="btn btn-info m-1">
+                    <i class="fas fa-syringe"></i> Nouveau prélèvement
+                </a>
+                <a href="{% url 'core:rdv_create' %}" class="btn btn-warning m-1">
+                    <i class="fas fa-calendar-plus"></i> Nouveau rendez-vous
+                </a>
+                <a href="{% url 'core:facture_create' %}" class="btn btn-success m-1">
+                    <i class="fas fa-file-invoice"></i> Nouvelle facture
+                </a>
+                <a href="{% url 'core:analyse_list' %}" class="btn btn-secondary m-1">
+                    <i class="fas fa-flask"></i> Catalogue analyses
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Liens vers les listes -->
+<div class="row mt-3">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <i class="fas fa-list"></i> Listes disponibles
+            </div>
+            <div class="card-body">
+                <ul class="list-group">
+                    <li class="list-group-item">
+                        <a href="{% url 'core:patient_list' %}">👤 Liste des patients</a>
+                    </li>
+                    <li class="list-group-item">
+                        <a href="{% url 'core:prelevement_list' %}">💉 Liste des prélèvements</a>
+                    </li>
+                    <li class="list-group-item">
+                        <a href="{% url 'core:rdv_list' %}">📅 Liste des rendez-vous</a>
+                    </li>
+                    <li class="list-group-item">
+                        <a href="{% url 'core:facture_list' %}">💰 Liste des factures</a>
+                    </li>
+                    <li class="list-group-item">
+                        <a href="{% url 'core:analyse_list' %}">🔬 Catalogue des analyses</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

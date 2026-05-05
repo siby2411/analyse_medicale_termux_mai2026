@@ -1,0 +1,99 @@
+{% extends 'core/base.html' %}
+{% block title %}Nouvelle facture{% endblock %}
+{% block content %}
+<h2>Nouvelle facture</h2>
+<form method="post">
+    {% csrf_token %}
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="id_patient" class="form-label">Patient</label>
+                <select name="patient" class="form-control" required>
+                    <option value="">Sélectionnez un patient</option>
+                    {% for patient in patients %}
+                    <option value="{{ patient.pk }}">{{ patient.user.get_full_name }} ({{ patient.code_patient }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="id_prelevement" class="form-label">Prélèvement associé</label>
+                <select name="prelevement" class="form-control">
+                    <option value="">Sélectionnez un prélèvement</option>
+                    {% for prelevement in prelevements %}
+                    <option value="{{ prelevement.pk }}">Prélèvement #{{ prelevement.id }} - {{ prelevement.date_prelevement|date:"d/m/Y" }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-4">
+            <div class="mb-3">
+                <label for="id_total_ht" class="form-label">Montant HT</label>
+                <input type="number" name="total_ht" class="form-control" required>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="mb-3">
+                <label for="id_tva" class="form-label">TVA (18%)</label>
+                <input type="number" name="tva" class="form-control" value="0">
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="mb-3">
+                <label for="id_remise" class="form-label">Remise</label>
+                <input type="number" name="remise" class="form-control" value="0">
+            </div>
+        </div>
+    </div>
+    
+    <div class="card mb-3">
+        <div class="card-header bg-info text-white">Prise en charge assurance</div>
+        <div class="card-body">
+            <div class="form-check mb-3">
+                <input type="checkbox" name="prise_en_charge_assurance" class="form-check-input" id="id_prise_en_charge">
+                <label for="id_prise_en_charge" class="form-check-label">Prise en charge par assurance</label>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="id_assurance" class="form-label">Assurance</label>
+                        <select name="assurance" class="form-control">
+                            <option value="">Sélectionnez une assurance</option>
+                            <option value="IPM">IPM</option>
+                            <option value="CSS">CSS</option>
+                            <option value="SUNU">SUNU</option>
+                            <option value="AXA">AXA</option>
+                            <option value="Privée">Privée</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="id_montant_assurance" class="form-label">Montant pris en charge</label>
+                        <input type="number" name="montant_assurance" class="form-control" value="0">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="id_numero_bon_prise_en_charge" class="form-label">N° Bon de prise en charge</label>
+                <input type="text" name="numero_bon_prise_en_charge" class="form-control">
+            </div>
+        </div>
+    </div>
+    
+    <div class="mb-3">
+        <label for="id_notes" class="form-label">Notes</label>
+        <textarea name="notes" class="form-control" rows="3"></textarea>
+    </div>
+    
+    <button type="submit" class="btn btn-primary">Créer la facture</button>
+    <a href="{% url 'core:facture_list' %}" class="btn btn-secondary">Annuler</a>
+</form>
+{% endblock %}

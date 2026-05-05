@@ -1,0 +1,63 @@
+{% extends 'core/base.html' %}
+{% block title %}Nouveau prélèvement{% endblock %}
+{% block content %}
+<h2>Nouveau prélèvement</h2>
+<form method="post">
+    {% csrf_token %}
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="id_patient" class="form-label">Patient</label>
+                <select name="patient" class="form-control" required>
+                    <option value="">Sélectionnez un patient</option>
+                    {% for patient in patients %}
+                    <option value="{{ patient.pk }}">{{ patient.user.get_full_name }} ({{ patient.code_patient }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="id_medecin_prescripteur" class="form-label">Médecin prescripteur</label>
+                <select name="medecin_prescripteur" class="form-control">
+                    <option value="">Sélectionnez un médecin</option>
+                    {% for medecin in medecins %}
+                    <option value="{{ medecin.pk }}">Dr. {{ medecin.nom }} {{ medecin.prenom }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mb-3">
+        <label class="form-label">Analyses à réaliser</label>
+        <div class="border p-3">
+            {{ form.analyses }}
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="id_date_prelevement" class="form-label">Date et heure du prélèvement</label>
+                <input type="datetime-local" name="date_prelevement" class="form-control" required>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="id_lieu_prelevement" class="form-label">Lieu de prélèvement</label>
+                <input type="text" name="lieu_prelevement" class="form-control" value="Laboratoire">
+            </div>
+        </div>
+    </div>
+    
+    <div class="mb-3">
+        <label for="id_observations" class="form-label">Observations</label>
+        <textarea name="observations" class="form-control" rows="3"></textarea>
+    </div>
+    
+    <button type="submit" class="btn btn-primary">Enregistrer le prélèvement</button>
+    <a href="{% url 'core:dashboard' %}" class="btn btn-secondary">Annuler</a>
+</form>
+{% endblock %}

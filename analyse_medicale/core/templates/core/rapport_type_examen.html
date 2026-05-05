@@ -1,0 +1,183 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block title %}Rapport par type d'examen{% endblock %}
+{% block content %}
+<h2><i class="fas fa-chart-pie"></i> Statistiques par type d'examen</h2>
+
+<!-- Graphique en camembert avec Chart.js -->
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <i class="fas fa-chart-pie"></i> Répartition par catégorie
+            </div>
+            <div class="card-body">
+                <canvas id="categorieChart" style="height:300px;"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <i class="fas fa-chart-bar"></i> Top 10 des analyses
+            </div>
+            <div class="card-body">
+                <canvas id="topAnalysesChart" style="height:300px;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tableau des statistiques par catégorie -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <i class="fas fa-table"></i> Détail par catégorie
+            </div>
+            <div class="card-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Catégorie</th>
+                            <th>Nombre d'analyses</th>
+                            <th>CA généré</th>
+                            <th>Pourcentage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for stat in stats_categories %}
+                        <tr>
+                            <td>{{ stat.categorie }}</td>
+                            <td>{{ stat.nb_analyses }}</td>
+                            <td>{{ stat.ca_genere|floatformat:0 }} FCFA</td>
+                            <td>
+                                <div class="progress">
+                                    <div class="progress-bar" style="width: {{ stat.pourcentage }}%; background-color: {% cycle '#007bff' '#28a745' '#ffc107' '#dc3545' '#17a2b8' '#6c757d' '#6610f2' '#e83e8c' %}">
+                                        {{ stat.pourcentage }}%
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center">Aucune donnée disponible</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Top analyses -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-warning text-white">
+                <i class="fas fa-trophy"></i> Top 10 des analyses les plus fréquentes
+            </div>
+            <div class="card-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Analyse</th>
+                            <th>Prix unitaire</th>
+                            <th>Nombre de réalisations</th>
+                            <th>CA généré</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for analyse in top_analyses %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ analyse.analyse__nom }}</td>
+                            <td>{{ analyse.analyse__prix|floatformat:0 }} FCFA</td>
+                            <td>{{ analyse.total }}</td>
+                            <td>{% widthratio analyse.analyse__prix 1 analyse.total %} FCFA</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center">Aucune donnée disponible</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Boutons d'export PDF -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <a href="{% url 'core:rapport_mensuel_pdf' today.month today.year %}" class="btn btn-success">
+                    <i class="fas fa-file-pdf"></i> Rapport mensuel PDF ({{ today|date:"F Y" }})
+                </a>
+                <a href="{% url 'core:rapport_financier' %}" class="btn btn-primary">
+                    <i class="fas fa-chart-line"></i> Rapport financier
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Graphique 1: Répartition par catégorie
+    const ctx1 = document.getElementById('categorieChart').getContext('2d');
+    new Chart(ctx1, {
+        type: 'pie',
+        data: {
+            labels: [{% for stat in stats_categories %}"{{ stat.categorie }}",{% endfor %}],
+            datasets: [{
+                data: [{% for stat in stats_categories %}{{ stat.nb_analyses }},{% endfor %}],
+                backgroundColor: [
+                    '#007bff', '#28a745', '#ffc107', '#dc3545', '#17a2b8', 
+                    '#6c757d', '#6610f2', '#e83e8c', '#fd7e14', '#20c997'
+                ],
+                borderColor: '#fff',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' },
+                title: { display: true, text: 'Répartition des analyses par catégorie' }
+            }
+        }
+    });
+
+    // Graphique 2: Top 10 des analyses
+    const ctx2 = document.getElementById('topAnalysesChart').getContext('2d');
+    new Chart(ctx2, {
+        type: 'bar',
+        data: {
+            labels: [{% for analyse in top_analyses %}"{{ analyse.analyse__nom|truncatechars:20 }}",{% endfor %}],
+            datasets: [{
+                label: 'Nombre de réalisations',
+                data: [{% for analyse in top_analyses %}{{ analyse.total }},{% endfor %}],
+                backgroundColor: '#28a745',
+                borderColor: '#1e7e34',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true }
+            },
+            plugins: {
+                legend: { display: false },
+                title: { display: true, text: 'Top 10 des analyses les plus fréquentes' }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

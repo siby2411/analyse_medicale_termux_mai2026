@@ -1,0 +1,37 @@
+{% extends 'core/base.html' %}
+{% block title %}Factures{% endblock %}
+{% block content %}
+<h2>Liste des factures</h2>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>N° Facture</th>
+            <th>Patient</th>
+            <th>Date</th>
+            <th>Total TTC</th>
+            <th>Assurance</th>
+            <th>Réglée</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for facture in factures %}
+        <tr>
+            <td>{{ facture.numero_facture }}</td>
+            <td>{{ facture.patient.user.get_full_name }}</td>
+            <td>{{ facture.date_emission|date:"d/m/Y" }}</td>
+            <td>{{ facture.total_ttc|floatformat:0 }} FCFA</td>
+            <td>{% if facture.prise_en_charge_assurance %}{{ facture.assurance }}{% else %}-{% endif %}</td>
+            <td>
+                {% if facture.reglee %}
+                <span class="badge bg-success">Payée</span>
+                {% else %}
+                <span class="badge bg-danger">Impayée</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center">Aucune facture</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'core/base.html' %}
+{% block title %}Détail prélèvement{% endblock %}
+{% block content %}
+<h2>Prélèvement #{{ prelevement.id }}</h2>
+
+<div class="card mb-3">
+    <div class="card-header bg-primary text-white">Informations générales</div>
+    <div class="card-body">
+        <p><strong>Patient:</strong> {{ prelevement.patient.user.get_full_name }} ({{ prelevement.patient.code_patient }})</p>
+        <p><strong>Date de prélèvement:</strong> {{ prelevement.date_prelevement|date:"d/m/Y H:i" }}</p>
+        <p><strong>Lieu:</strong> {{ prelevement.lieu_prelevement }}</p>
+        <p><strong>Statut:</strong> {{ prelevement.get_statut_display }}</p>
+        {% if prelevement.medecin_prescripteur %}
+        <p><strong>Médecin prescripteur:</strong> Dr. {{ prelevement.medecin_prescripteur.nom }} {{ prelevement.medecin_prescripteur.prenom }}</p>
+        {% endif %}
+    </div>
+</div>
+
+<h3>Analyses réalisées</h3>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Analyse</th>
+            <th>Statut</th>
+            <th>Technicien</th>
+            <th>Date début</th>
+            <th>Date fin</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for ar in analyses_realisees %}
+        <tr>
+            <td>{{ ar.analyse.nom }}</td>
+            <td>
+                <span class="badge {% if ar.statut == 'valide' %}bg-success{% elif ar.statut == 'en_cours' %}bg-warning{% else %}bg-secondary{% endif %}">
+                    {{ ar.get_statut_display }}
+                </span>
+            </td>
+            <td>{{ ar.technicien.get_full_name|default:"-" }}</td>
+            <td>{{ ar.date_debut|date:"d/m/Y H:i"|default:"-" }}</td>
+            <td>{{ ar.date_fin|date:"d/m/Y H:i"|default:"-" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center">Aucune analyse réalisée</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends 'core/base.html' %}
+{% block title %}Facture {{ facture.numero_facture }}{% endblock %}
+{% block content %}
+<h2>Facture {{ facture.numero_facture }}</h2>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header bg-primary text-white">Informations générales</div>
+            <div class="card-body">
+                <p><strong>Patient:</strong> {{ facture.patient.user.get_full_name }} ({{ facture.patient.code_patient }})</p>
+                <p><strong>Date d'émission:</strong> {{ facture.date_emission|date:"d/m/Y" }}</p>
+                {% if facture.date_echeance %}
+                <p><strong>Date d'échéance:</strong> {{ facture.date_echeance|date:"d/m/Y" }}</p>
+                {% endif %}
+                <p><strong>Statut:</strong> 
+                    {% if facture.reglee %}
+                    <span class="badge bg-success">Payée le {{ facture.date_reglement|date:"d/m/Y" }}</span>
+                    {% else %}
+                    <span class="badge bg-danger">Impayée</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header bg-success text-white">Montants</div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <th>Total HT:</th>
+                        <td class="text-end">{{ facture.total_ht|floatformat:0 }} FCFA</td>
+                    </tr>
+                    <tr>
+                        <th>TVA (18%):</th>
+                        <td class="text-end">{{ facture.tva|floatformat:0 }} FCFA</td>
+                    </tr>
+                    <tr>
+                        <th>Remise:</th>
+                        <td class="text-end">-{{ facture.remise|floatformat:0 }} FCFA</td>
+                    </tr>
+                    <tr>
+                        <th>Total TTC:</th>
+                        <td class="text-end fw-bold">{{ facture.total_ttc|floatformat:0 }} FCFA</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if facture.prise_en_charge_assurance %}
+<div class="card mb-3">
+    <div class="card-header bg-info text-white">Prise en charge assurance</div>
+    <div class="card-body">
+        <p><strong>Assurance:</strong> {{ facture.assurance }}</p>
+        <p><strong>N° bon:</strong> {{ facture.numero_bon_prise_en_charge|default:"-" }}</p>
+        <p><strong>Montant pris en charge:</strong> {{ facture.montant_assurance|floatformat:0 }} FCFA</p>
+        <p><strong>Reste à charge patient:</strong> {{ facture.montant_patient|floatformat:0 }} FCFA</p>
+    </div>
+</div>
+{% endif %}
+
+<h3>Paiements</h3>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Montant</th>
+            <th>Mode</th>
+            <th>Référence</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for paiement in paiements %}
+        <tr>
+            <td>{{ paiement.date_paiement|date:"d/m/Y" }}</td>
+            <td>{{ paiement.montant|floatformat:0 }} FCFA</td>
+            <td>{{ paiement.get_mode_display }}</td>
+            <td>{{ paiement.reference|default:"-" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center">Aucun paiement enregistré</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if not facture.reglee %}
+<div class="mt-3">
+    <a href="{% url 'core:paiement_create' facture.pk %}" class="btn btn-success">Ajouter un paiement</a>
+</div>
+{% endif %}
+
+<div class="mt-3">
+    <a href="{% url 'core:facture_list' %}" class="btn btn-secondary">Retour à la liste</a>
+    <a href="{% url 'core:facture_update' facture.pk %}" class="btn btn-warning">Modifier</a>
+    <a href="{% url 'core:facture_delete' facture.pk %}" class="btn btn-danger">Supprimer</a>
+</div>
+{% endblock %}
